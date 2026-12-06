@@ -1,0 +1,12 @@
+# Datos crudos: se descargan de Kaggle (ver README)
+Datos/
+data/
+
+# Archivos temporales de Power BI y Office
+*.pbix.bak
+~$*
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

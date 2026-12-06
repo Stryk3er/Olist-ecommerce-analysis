@@ -1,0 +1,48 @@
+# Hallazgos de la exploración (capa raw)
+
+Resultado de `sql/03_exploracion.sql`. Cada punto se atiende en la capa `clean`.
+
+| # | Tabla | Hallazgo | Tipo |
+|---|---|---|---|
+| 1 | category | 72 filas en lugar de las 71 categorías esperadas | Pendiente de revisar |
+| 2 | orders | 8 pedidos `delivered` sin fecha de entrega al cliente | Problema |
+| 3 | orders | 6 pedidos `canceled` con fecha de entrega | Problema |
+| 4 | orders | `order_id` sin duplicados (99,441 filas = 99,441 distintos) | OK |
+| 5 | items | Una fila por unidad vendida; no hay columna de cantidad; precio y flete son por unidad | Grano |
+| 6 | items | 775 pedidos de `orders` no tienen productos (98,666 pedidos distintos en items) | Problema |
+| 7 | payments | Un pedido puede tener varios pagos; máximo 29 (todos voucher) | Grano |
+| 8 | payments | 1 pedido de `orders` sin ningún pago (99,440 pedidos distintos en payments) | Problema |
+| 9 | payments | 6 pagos voucher y 3 `not_defined` con valor 0.00 | Problema |
+| 10 | todas | En `raw` los números y fechas están como texto: ordenar o comparar montos da resultados incorrectos | Por diseño, se corrige en clean |
+
+## Conteos de carga
+
+| Tabla | Filas |
+|---|---|
+| category | 72 |
+| customers | 99,441 |
+| geolocation | 1,000,163 |
+| items | 112,650 |
+| orders | 99,441 |
+| payments | 103,886 |
+| products | 32,951 |
+| reviews | 99,224 |
+| sellers | 3,095 |
+
+## Pedidos sin fecha de entrega, por estado (total 2,965)
+
+| Estado | Pedidos |
+|---|---|
+| shipped | 1,107 |
+| canceled | 619 |
+| unavailable | 609 |
+| invoiced | 314 |
+| processing | 301 |
+| delivered | 8 |
+| created | 5 |
+| approved | 2 |
+
+## Implicaciones para el modelo
+
+- `items` y `payments` no se pueden unir directamente por `order_id`: un pedido con 3 piezas y 2 pagos generaría 6 filas e inflaría las ventas.
+- Unidades vendidas = conteo de filas de `items`.
