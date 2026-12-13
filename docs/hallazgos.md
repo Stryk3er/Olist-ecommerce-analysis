@@ -14,6 +14,8 @@ Resultado de `sql/03_exploracion.sql`. Cada punto se atiende en la capa `clean`.
 | 8 | payments | 1 pedido de `orders` sin ningún pago (99,440 pedidos distintos en payments) | Problema |
 | 9 | payments | 6 pagos voucher y 3 `not_defined` con valor 0.00 | Problema |
 | 10 | todas | En `raw` los números y fechas están como texto: ordenar o comparar montos da resultados incorrectos | Por diseño, se corrige en clean |
+| 11 | customers | Cada pedido genera su propio `customer_id` (99,441); la persona real se identifica con `customer_unique_id` (96,096 distintos) | Grano |
+| 12 | customers | 23,995 códigos postales empiezan con cero: se conservan como texto para no perder el cero inicial | Decisión de tipo |
 
 ## Conteos de carga
 
