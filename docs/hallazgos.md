@@ -18,6 +18,8 @@ Resultado de `sql/03_exploracion.sql`. Cada punto se atiende en la capa `clean`.
 | 12 | customers | 23,995 códigos postales empiezan con cero: se conservan como texto para no perder el cero inicial | Decisión de tipo |
 | 13 | sellers | `seller_city` capturado a mano: 6 variantes mal escritas de `sao paulo` (8 vendedores) unificadas con `CASE` en clean; tras la corrección, `sao paulo` queda con 702 vendedores | Problema (resuelto en clean) |
 | 14 | sellers | Otras ciudades con errores (estado pegado como `maua/sao paulo`, un correo electrónico, un número): ~1% de las filas, no se corrigen; el análisis geográfico se hace por estado | Problema (documentado) |
+| 15 | products | 610 productos sin categoría (`NULL`); en clean se muestran como `sin_categoria` con `ISNULL` | Problema (resuelto en clean) |
+| 16 | products | Las columnas `product_name_lenght` y `product_description_lenght` traen "length" mal escrito en el dataset original; los alias de clean lo corrigen | Problema (resuelto en clean) |
 
 ## Conteos de carga
 
