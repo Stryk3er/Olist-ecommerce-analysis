@@ -44,6 +44,6 @@ La base `Olist` se organiza en tres esquemas:
 - [x] Base de datos y capas
 - [x] Carga de los 9 CSV a `raw` y validación de conteos
 - [x] Exploración de `orders`, `items` y `payments` ([hallazgos](docs/hallazgos.md))
-- [ ] Limpieza en `clean`
+- [ ] Limpieza en `clean` (en curso: `clean.category` y `clean.orders` listas)
 - [ ] Modelo estrella en `model`
 - [ ] Dashboard y medidas DAX en Power BI
