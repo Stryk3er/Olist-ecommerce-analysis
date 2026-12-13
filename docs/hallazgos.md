@@ -16,6 +16,8 @@ Resultado de `sql/03_exploracion.sql`. Cada punto se atiende en la capa `clean`.
 | 10 | todas | En `raw` los números y fechas están como texto: ordenar o comparar montos da resultados incorrectos | Por diseño, se corrige en clean |
 | 11 | customers | Cada pedido genera su propio `customer_id` (99,441); la persona real se identifica con `customer_unique_id` (96,096 distintos) | Grano |
 | 12 | customers | 23,995 códigos postales empiezan con cero: se conservan como texto para no perder el cero inicial | Decisión de tipo |
+| 13 | sellers | `seller_city` capturado a mano: 6 variantes mal escritas de `sao paulo` (8 vendedores) unificadas con `CASE` en clean; tras la corrección, `sao paulo` queda con 702 vendedores | Problema (resuelto en clean) |
+| 14 | sellers | Otras ciudades con errores (estado pegado como `maua/sao paulo`, un correo electrónico, un número): ~1% de las filas, no se corrigen; el análisis geográfico se hace por estado | Problema (documentado) |
 
 ## Conteos de carga
 
