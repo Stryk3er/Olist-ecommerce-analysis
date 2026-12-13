@@ -4,7 +4,7 @@ Resultado de `sql/03_exploracion.sql`. Cada punto se atiende en la capa `clean`.
 
 | # | Tabla | Hallazgo | Tipo |
 |---|---|---|---|
-| 1 | category | 72 filas en lugar de las 71 categorías esperadas | Pendiente de revisar |
+| 1 | category | 72 filas en lugar de 71: el CSV inicia con un BOM, el asistente no detectó el encabezado, nombró las columnas column1/column2 y cargó el encabezado como dato. Se excluye en clean con `NOT LIKE` (ver `sql/04_revision_category.sql`) | Problema (resuelto en clean) |
 | 2 | orders | 8 pedidos `delivered` sin fecha de entrega al cliente | Problema |
 | 3 | orders | 6 pedidos `canceled` con fecha de entrega | Problema |
 | 4 | orders | `order_id` sin duplicados (99,441 filas = 99,441 distintos) | OK |
