@@ -1,0 +1,288 @@
+# Dudas frecuentes de SQL
+
+Errores y dudas reales que tuve mientras construía este proyecto, con la explicación que me ayudó a entenderlos. Los ejemplos usan las tablas de Olist en SQL Server.
+
+---
+
+## 1. Estructura de una consulta
+
+### El orden de escritura no es el orden de ejecución
+
+Se **escribe** así:
+
+```
+SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY
+```
+
+Pero SQL Server lo **ejecuta** así:
+
+```
+FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY
+```
+
+Consecuencia: un alias creado en el `SELECT` **no existe** todavía en `WHERE`, `GROUP BY` ni `HAVING`, pero **sí** en `ORDER BY`.
+
+```sql
+-- Mal: el alias no existe en HAVING
+SELECT order_id, COUNT(*) AS productos
+FROM raw.items
+GROUP BY order_id
+HAVING productos > 1;
+
+-- Bien: se repite la función completa en HAVING; en ORDER BY sí sirve el alias
+SELECT order_id, COUNT(*) AS productos
+FROM raw.items
+GROUP BY order_id
+HAVING COUNT(*) > 1
+ORDER BY productos DESC;
+```
+
+### Olvidar el FROM
+
+Si la lista de columnas es larga, es fácil olvidar el `FROM`. El síntoma es el error **"Nombre de columna no válido"** en todas las columnas: SQL Server no sabe de qué tabla leerlas.
+
+### GO separa bloques
+
+`CREATE SCHEMA` y `CREATE VIEW` deben ser lo único en su bloque. Si van después de otras instrucciones en el mismo script, se separan con `GO`.
+
+```sql
+CREATE DATABASE Olist;
+GO
+USE Olist;
+GO
+CREATE SCHEMA raw;
+GO
+```
+
+### El punto y coma termina la instrucción
+
+No puede ir antes de un `UNION ALL`, porque corta la consulta. Con varias consultas unidas, va **un solo** `;` al final.
+
+---
+
+## 2. Columnas y alias
+
+### El alias va fuera del paréntesis
+
+```sql
+COUNT(* AS total)   -- Mal
+COUNT(*) AS total   -- Bien
+```
+
+### Comillas simples solo para texto fijo
+
+| Escrito | Qué entiende SQL Server |
+|---|---|
+| `'delivered'` | El texto delivered |
+| `"delivered"` | Una **columna** llamada delivered (error) |
+| `ORDER BY 'pedidos'` | Ordenar por un texto fijo (error) |
+| `ORDER BY pedidos` | Ordenar por el alias pedidos |
+
+Regla: comillas simples para texto; columnas y alias van **sin** comillas.
+
+### Texto fijo como columna
+
+Sirve para etiquetar resultados, por ejemplo al apilar conteos de varias tablas:
+
+```sql
+SELECT 'orders' AS tabla, COUNT(*) AS filas FROM raw.orders
+UNION ALL
+SELECT 'items', COUNT(*) FROM raw.items;
+```
+
+`UNION ALL` apila filas de consultas con la **misma cantidad de columnas, en el mismo orden**. Los nombres de las columnas salen de la primera consulta.
+
+---
+
+## 3. FROM con varias tablas
+
+Separar tablas con comas en el `FROM` **no** las cuenta por separado: las combina todas contra todas (producto cartesiano). La sintaxis es válida, así que SQL Server no avisa; el error es de lógica.
+
+```sql
+-- Mal: multiplica las filas de las dos tablas
+SELECT COUNT(*) FROM raw.category, raw.customers;
+```
+
+Para contar cada tabla, se escribe una consulta por tabla y se apilan con `UNION ALL`.
+
+---
+
+## 4. Contar y agrupar
+
+### "¿Cuántos hay?" contra "¿cómo son?"
+
+- `COUNT(*)` responde **¿cuántos hay?**: resume las filas en un número.
+- `SELECT *` con `WHERE` y sin `GROUP BY` responde **¿cómo son?**: muestra cada fila completa.
+
+```sql
+-- ¿Cuántos pagos tiene este pedido?
+SELECT COUNT(*) FROM raw.payments WHERE order_id = 'fa65dad1b0e818e3ccc5cb0e39231352';
+
+-- ¿Cómo son esos pagos?
+SELECT * FROM raw.payments WHERE order_id = 'fa65dad1b0e818e3ccc5cb0e39231352';
+```
+
+### Columna normal + COUNT necesita GROUP BY
+
+Si en el `SELECT` hay una columna normal **y** una función como `COUNT`, esa columna debe estar en el `GROUP BY`. Si solo hay funciones, no hace falta.
+
+```sql
+-- Error: ¿qué order_id pondría junto a un solo total?
+SELECT order_id, COUNT(*) FROM raw.payments;
+```
+
+### COUNT(DISTINCT) dentro de su propio grupo siempre da 1
+
+```sql
+-- Siempre 1: cada grupo tiene un solo estado
+SELECT order_status, COUNT(DISTINCT order_status) FROM raw.orders GROUP BY order_status;
+
+-- Bien: cuenta las filas de cada grupo
+SELECT order_status, COUNT(*) FROM raw.orders GROUP BY order_status;
+```
+
+### Total contra distintos
+
+Comparar `COUNT(*)` con `COUNT(DISTINCT col)` en la misma consulta revela duplicados y el **grano** de la tabla (qué representa una fila).
+
+```sql
+SELECT COUNT(*) AS total, COUNT(DISTINCT order_id) AS unicos FROM raw.items;
+```
+
+Si `total` es mayor que `unicos`, hay valores repetidos. No siempre es un error: en `items` un pedido tiene varias filas porque cada fila es una pieza vendida.
+
+### Una consulta o varias
+
+- **Una consulta:** cuando los conteos solo cambian dentro del `COUNT` y usan las mismas filas.
+- **Una por columna:** cuando cada conteo necesita su propio `WHERE`.
+
+---
+
+## 5. Filtrar
+
+### WHERE contra HAVING
+
+- `WHERE` filtra **filas** antes de agrupar.
+- `HAVING` filtra **grupos** después de agrupar.
+
+### Una condición por columna
+
+En un `WHERE` no se listan columnas separadas por comas. Cada condición lleva su columna, y se unen con `AND` u `OR`.
+
+```sql
+-- Mal
+WHERE column1, column2 NOT LIKE '%x%'
+
+-- Bien
+WHERE column1 NOT LIKE '%x%'
+```
+
+### Vacío puede ser NULL o texto vacío
+
+`NULL` no se compara con `=`, se usa `IS NULL`. Y un vacío también puede venir como texto vacío `''`, con las comillas pegadas, sin espacio.
+
+```sql
+WHERE order_delivered_customer_date IS NULL
+   OR order_delivered_customer_date = ''
+```
+
+`' '` (con espacio) busca un texto que sea exactamente un espacio, no un vacío.
+
+### LIKE y comodines
+
+| Patrón | Encuentra |
+|---|---|
+| `'0%'` | Lo que **empieza** con 0 |
+| `'%saude'` | Lo que **termina** con saude |
+| `'%paulo%'` | Lo que **contiene** paulo |
+| `'_ato'` | Un carácter cualquiera + ato (gato, pato) |
+
+`NOT LIKE` invierte el filtro. Útil cuando `=` falla por caracteres invisibles, como el BOM que traía un CSV.
+
+---
+
+## 6. Tipos de dato
+
+### Que se vea como número o fecha no significa que lo sea
+
+Al importar todo como texto, `'2017-10-02'` es texto. Consecuencias:
+
+- No se pueden restar fechas.
+- Los números se ordenan **alfabéticamente**: `100.00` queda antes que `2.00`.
+
+### TRY_CAST
+
+Cambia el tipo de un valor. Si no puede convertirlo, devuelve `NULL` en esa fila en lugar de detener la consulta (como haría `CAST`).
+
+```sql
+TRY_CAST(order_purchase_timestamp AS datetime2(0))
+TRY_CAST(price AS decimal(10,2))
+TRY_CAST(order_item_id AS int)
+```
+
+`TRY_CAST` **no inventa valores**: un `NULL` sigue siendo `NULL`. Antes de usarlo conviene comprobar que no se pierde nada:
+
+```sql
+SELECT COUNT(*) FROM raw.items
+WHERE price IS NOT NULL
+  AND TRY_CAST(price AS decimal(10,2)) IS NULL;  -- esperado: 0
+```
+
+### Los ceros de datetime2
+
+`datetime2` guarda hasta 7 decimales de segundo y rellena con ceros. `datetime2(0)` guarda solo hasta los segundos.
+
+### Solo dígitos no significa número
+
+Si no vas a hacer cuentas con un valor, se queda como texto: códigos postales, teléfonos, IDs. En Olist, 23,995 códigos postales empiezan con cero; convertidos a `int` perderían el cero y ya no coincidirían con otras tablas.
+
+### Dinero: decimal(10,2)
+
+Hasta 10 dígitos en total, 2 después del punto. Es exacto con centavos.
+
+---
+
+## 7. Limpiar valores
+
+### ISNULL
+
+Reemplaza un `NULL` por el valor que le digas:
+
+```sql
+ISNULL(product_category_name, 'sin_categoria') AS categoria
+```
+
+### CASE
+
+Un "si... entonces..." por fila. Con `IN` compara contra una lista:
+
+```sql
+CASE
+    WHEN seller_city IN ('são paulo', 'sao paulop') THEN 'sao paulo'
+    ELSE seller_city
+END AS ciudad
+```
+
+Después de `CASE` va directo el `WHEN`, y termina con `END`. Si agrupas por un `CASE`, en el `GROUP BY` se repite **completo**, sin el alias.
+
+---
+
+## 8. Vistas
+
+Una vista guarda una consulta dentro de la base con nombre propio, para usarla como si fuera una tabla.
+
+```sql
+CREATE VIEW clean.category AS
+SELECT column1 AS category_pt, column2 AS category_en
+FROM raw.category
+WHERE column1 NOT LIKE '%product_category_name%';
+```
+
+Al crearla no muestra filas, solo "Los comandos se han completado correctamente". Se comprueba consultándola. Antes de crearla, conviene probar el `SELECT` con `TOP 10` y quitar el `TOP` al final.
+
+---
+
+## 9. SSMS
+
+- Las líneas rojas de IntelliSense no siempre son errores reales: no reconoce tablas nuevas hasta actualizar su caché con `Ctrl + Shift + R`.
+- La cuadrícula de resultados muestra solo las filas que caben; el total está en la barra inferior derecha.

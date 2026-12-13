@@ -27,7 +27,7 @@ La base `Olist` se organiza en tres esquemas:
 
 ```
 ├── sql/        Scripts numerados en orden de ejecución
-├── docs/       Hallazgos y decisiones de limpieza
+├── docs/       Hallazgos, decisiones de limpieza y dudas frecuentes de SQL
 ├── powerbi/    Archivo .pbix (próximamente)
 └── Datos/      CSV de Kaggle (no versionados)
 ```
