@@ -282,7 +282,58 @@ Al crearla no muestra filas, solo "Los comandos se han completado correctamente"
 
 ---
 
-## 9. SSMS
+## 9. Joins
+
+### Estructura
+
+Un `JOIN` pone lado a lado las columnas de dos tablas, emparejando las filas donde una columna coincide. Es parecido a `BUSCARV` en Excel.
+
+```sql
+SELECT p.product_id, p.categoria, c.category_en
+FROM clean.products AS p
+JOIN clean.category AS c
+    ON p.categoria = c.category_pt;
+```
+
+| Parte | Qué hace |
+|---|---|
+| `AS p`, `AS c` | Apodos cortos para cada tabla |
+| `p.categoria` | "La columna categoria de la tabla p" |
+| `ON p.x = c.y` | La regla para emparejar filas |
+
+El `ON` va después del `JOIN` y antes del `WHERE`. Las columnas del `ON` pueden llamarse distinto en cada tabla; lo que importa es que tengan los **mismos valores**. La columna debe existir en las dos tablas: `product_id` no sirve para unir con `category`, porque esa tabla no la tiene.
+
+### JOIN (inner) contra LEFT JOIN
+
+- `JOIN` solo devuelve filas que encuentran pareja en las dos tablas. Las demás **desaparecen sin aviso**.
+- `LEFT JOIN` conserva todas las filas de la tabla del `FROM`; donde no hay pareja, pone `NULL` en las columnas de la otra tabla.
+
+En Olist, el `JOIN` de productos con categorías devolvía 32,328 filas en lugar de 32,951. Siempre conviene **contar filas antes y después** de un join.
+
+Para encontrar las filas sin pareja:
+
+```sql
+SELECT p.categoria, COUNT(*) AS productos
+FROM clean.products AS p
+LEFT JOIN clean.category AS c
+    ON p.categoria = c.category_pt
+WHERE c.category_en IS NULL
+GROUP BY p.categoria;
+```
+
+### ISNULL con otra columna
+
+El reemplazo de `ISNULL` también puede ser una columna:
+
+```sql
+ISNULL(c.category_en, p.categoria) AS categoria_en
+```
+
+Si no hay traducción, usa el nombre original.
+
+---
+
+## 10. SSMS
 
 - Las líneas rojas de IntelliSense no siempre son errores reales: no reconoce tablas nuevas hasta actualizar su caché con `Ctrl + Shift + R`.
 - La cuadrícula de resultados muestra solo las filas que caben; el total está en la barra inferior derecha.
