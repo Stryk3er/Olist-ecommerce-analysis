@@ -23,6 +23,7 @@ Resultado de `sql/03_exploracion.sql`. Cada punto se atiende en la capa `clean`.
 | 17 | reviews | `review_id` no es único: 98,410 distintos en 99,224 filas; un mismo review_id aparece hasta en 3 pedidos con calificación, comentario y fechas idénticos. Es una encuesta asociada a varios pedidos, no un error: se conservan todas las filas | Grano |
 | 18 | reviews | 768 pedidos de `orders` no tienen reseña (98,673 pedidos distintos en reviews) | Hallazgo |
 | 19 | category | La tabla de traducción no incluye `pc_gamer` (3 productos) ni `portateis_cozinha_e_preparadores_de_alimentos` (10). En `model.dim_producto` se usa `LEFT JOIN` para no perderlos y se muestra el nombre en portugués | Problema (resuelto en model) |
+| 20 | orders | 7,827 pedidos llegaron después de la fecha estimada (~8% de los entregados); en `model.fact_pedidos` se marcan con `a_tiempo = 0` | Hallazgo |
 
 ## Conteos de carga
 

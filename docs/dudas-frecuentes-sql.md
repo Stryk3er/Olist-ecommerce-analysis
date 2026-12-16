@@ -333,7 +333,54 @@ Si no hay traducción, usa el nombre original.
 
 ---
 
-## 10. SSMS
+## 10. Fechas y cálculos
+
+### CAST a date
+
+Quita la hora de una fecha. Sirve para relacionar con un calendario que trabaja por día:
+
+```sql
+CAST(fecha_compra AS date) AS fecha
+```
+
+### DATEDIFF
+
+Diferencia entre dos fechas en la unidad indicada:
+
+```sql
+DATEDIFF(day, fecha_compra, fecha_entrega_cliente) AS dias_entrega
+```
+
+Dentro van las **columnas reales**, no los nombres del molde (`fecha_inicio`, `fecha_fin`). Si alguna fecha es `NULL`, el resultado es `NULL`.
+
+### CASE con varios casos
+
+Cada caso es `WHEN condición THEN valor`, sin comas entre ellos. SQL Server los revisa en orden y se detiene en el primero que se cumple:
+
+```sql
+CASE
+    WHEN fecha_entrega_cliente IS NULL THEN NULL
+    WHEN fecha_entrega_cliente <= fecha_entrega_estimada THEN 1
+    ELSE 0
+END AS a_tiempo
+```
+
+- La comparación puede ser contra **otra columna**.
+- El valor del resultado va después de `THEN`.
+- `ELSE` va sin `=`, y todo termina con `END`.
+- Si las primeras filas dan siempre el mismo resultado, comprueba con un conteo aparte que también existan los otros casos.
+
+### Columna o filtro
+
+Un `CASE` es una **columna**: va en el `SELECT`, antes del `FROM`. Un filtro va en el `WHERE`, después del `FROM`.
+
+### ¿Cuándo hace falta un join?
+
+Solo cuando necesitas columnas que están en otra tabla. Si todo está en una, no hay join. Las relaciones entre tablas de hechos y dimensiones también pueden hacerse después, en Power BI.
+
+---
+
+## 11. SSMS
 
 - Las líneas rojas de IntelliSense no siempre son errores reales: no reconoce tablas nuevas hasta actualizar su caché con `Ctrl + Shift + R`.
 - La cuadrícula de resultados muestra solo las filas que caben; el total está en la barra inferior derecha.
