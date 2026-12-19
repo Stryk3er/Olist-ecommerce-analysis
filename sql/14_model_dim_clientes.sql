@@ -1,4 +1,4 @@
--- 14_model_dim_cliente.sql
+-- 14_model_dim_clientes.sql
 -- Dimensión de clientes para Power BI.
 -- - Llave: customer_id, la columna que comparte con clean.orders.
 -- - Cada pedido genera su propio customer_id, así que para contar personas
@@ -9,7 +9,7 @@
 USE Olist;
 GO
 
-CREATE VIEW model.dim_cliente AS
+CREATE VIEW model.dim_clientes AS
 SELECT customer_id,
        cliente_unico,
        codigo_postal,
@@ -19,4 +19,4 @@ FROM clean.customers;
 GO
 
 -- Comprobación (esperado 99,441)
-SELECT COUNT(*) AS filas FROM model.dim_cliente;
+SELECT COUNT(*) AS filas FROM model.dim_clientes;
