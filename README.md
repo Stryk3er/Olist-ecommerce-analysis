@@ -46,4 +46,4 @@ La base `Olist` se organiza en tres esquemas:
 - [x] Exploración de `orders`, `items` y `payments` ([hallazgos](docs/hallazgos.md))
 - [x] Limpieza en `clean`: 8 vistas (`geolocation` queda pendiente, solo se usará si hay análisis en mapa)
 - [x] Modelo estrella: 4 vistas en `model` (`fact_ventas`, `fact_pedidos`, `dim_producto`, `dim_clientes`) y `dim_fecha` generada en Power Query, relacionadas en Power BI
-- [ ] Dashboard y medidas DAX en Power BI (en curso: 6 medidas listas y validadas)
+- [ ] Dashboard y medidas DAX en Power BI (en curso: 6 medidas validadas, tema oscuro con colores de Olist, página Ventas lista)

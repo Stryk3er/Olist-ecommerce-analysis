@@ -24,6 +24,8 @@ Resultado de `sql/03_exploracion.sql`. Cada punto se atiende en la capa `clean`.
 | 18 | reviews | 768 pedidos de `orders` no tienen reseña (98,673 pedidos distintos en reviews) | Hallazgo |
 | 19 | category | La tabla de traducción no incluye `pc_gamer` (3 productos) ni `portateis_cozinha_e_preparadores_de_alimentos` (10). En `model.dim_producto` se usa `LEFT JOIN` para no perderlos y se muestra el nombre en portugués | Problema (resuelto en model) |
 | 20 | orders | 7,827 pedidos llegaron después de la fecha estimada (~8% de los entregados); en `model.fact_pedidos` se marcan con `a_tiempo = 0` | Hallazgo |
+| 21 | orders | Los extremos del dataset están incompletos: 2016 tiene meses casi vacíos (noviembre sin ventas) y septiembre-octubre de 2018 casi no tienen pedidos. El dashboard usa solo enero 2017 – agosto 2018 | Decisión de análisis |
+| 22 | ventas | Pico de ventas en noviembre de 2017, probablemente por Black Friday; en 2018 las ventas se estabilizan en torno a R$ 1 millón al mes | Hallazgo de negocio |
 
 ## Conteos de carga
 

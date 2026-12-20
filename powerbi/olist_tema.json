@@ -1,0 +1,38 @@
+{
+  "name": "Olist analisis oscuro",
+  "dataColors": [
+    "#5B8FF5",
+    "#7FA6F6",
+    "#B3CBFA",
+    "#FF6A55",
+    "#3D7BF2",
+    "#9CA3AF",
+    "#E5E7EB",
+    "#C9CED6"
+  ],
+  "foreground": "#E5E7EB",
+  "foregroundNeutralSecondary": "#9CA3AF",
+  "background": "#2A2F37",
+  "backgroundLight": "#353B45",
+  "tableAccent": "#5B8FF5",
+  "good": "#5B8FF5",
+  "neutral": "#9CA3AF",
+  "bad": "#FF6A55",
+  "maximum": "#7FA6F6",
+  "center": "#3D7BF2",
+  "minimum": "#2A2F37",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#2A2F37" } }, "transparency": 0 }],
+        "border": [{ "show": false }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#1F2329" } }, "transparency": 0 }],
+        "outspace": [{ "color": { "solid": { "color": "#1F2329" } }, "transparency": 0 }]
+      }
+    }
+  }
+}
