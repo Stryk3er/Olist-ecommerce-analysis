@@ -28,7 +28,7 @@ La base `Olist` se organiza en tres esquemas:
 ```
 ├── sql/        Scripts numerados en orden de ejecución
 ├── docs/       Hallazgos, decisiones de limpieza y dudas frecuentes de SQL
-├── powerbi/    Archivo .pbix (próximamente)
+├── powerbi/    Archivo .pbix del dashboard
 └── Datos/      CSV de Kaggle (no versionados)
 ```
 
@@ -45,5 +45,5 @@ La base `Olist` se organiza en tres esquemas:
 - [x] Carga de los 9 CSV a `raw` y validación de conteos
 - [x] Exploración de `orders`, `items` y `payments` ([hallazgos](docs/hallazgos.md))
 - [x] Limpieza en `clean`: 8 vistas (`geolocation` queda pendiente, solo se usará si hay análisis en mapa)
-- [ ] Modelo estrella en `model` (en curso: `model.dim_producto`, `model.dim_clientes`, `model.fact_ventas` y `model.fact_pedidos` listas)
+- [x] Modelo estrella: 4 vistas en `model` (`fact_ventas`, `fact_pedidos`, `dim_producto`, `dim_clientes`) y `dim_fecha` generada en Power Query, relacionadas en Power BI
 - [ ] Dashboard y medidas DAX en Power BI

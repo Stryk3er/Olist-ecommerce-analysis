@@ -380,7 +380,36 @@ Solo cuando necesitas columnas que están en otra tabla. Si todo está en una, n
 
 ---
 
-## 11. SSMS
+## 11. Power Query y relaciones en Power BI
+
+### Calendario
+
+Se generó en Power Query a partir de la primera y la última fecha de compra:
+
+```
+MinDate = List.Min(#"model fact_pedidos"[fecha]),
+MaxDate = List.Max(#"model fact_pedidos"[fecha]),
+NoDays  = Duration.Days(MaxDate - MinDate) + 1,
+Origen  = List.Dates(MinDate, NoDays, #duration(1, 0, 0, 0))
+```
+
+- `#"..."` se usa cuando el nombre de la consulta tiene espacios.
+- El `+ 1` incluye el último día.
+- Las columnas de mes se calculan **desde la columna de fecha**. Si se seleccionan sobre la columna `Año`, Power Query interpreta 2016 como una fecha de 1905 y todas las filas dan mes 7.
+- Año y mes deben quedar como número entero, no como texto ni fecha.
+- En los nombres de paso conviene evitar ñ y acentos; en los nombres de columna sí se usan.
+
+### Relaciones
+
+- Las tablas de hechos no se relacionan entre sí; cada una se conecta a las dimensiones.
+- La dirección del filtro va en una sola dirección: de la dimensión a la tabla de hechos. Con filtros en ambas direcciones aparecen "caminos ambiguos".
+- Una relación **uno a uno** siempre filtra en ambas direcciones. Para poder elegir **Única**, se cambia a **Varios a uno**.
+- La cardinalidad se lee de la tabla de **arriba** a la de **abajo** en la ventana: si arriba está la dimensión, es **Uno a varios (1:\*)**; si arriba está la tabla de hechos, es **Varios a uno (\*:1)**. Invertirla crea caminos raros y errores de ambigüedad.
+- Una línea punteada es una relación inactiva.
+
+---
+
+## 12. SSMS
 
 - Las líneas rojas de IntelliSense no siempre son errores reales: no reconoce tablas nuevas hasta actualizar su caché con `Ctrl + Shift + R`.
 - La cuadrícula de resultados muestra solo las filas que caben; el total está en la barra inferior derecha.
