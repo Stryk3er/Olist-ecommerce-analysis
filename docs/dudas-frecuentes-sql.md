@@ -409,7 +409,50 @@ Origen  = List.Dates(MinDate, NoDays, #duration(1, 0, 0, 0))
 
 ---
 
-## 12. SSMS
+## 12. Medidas DAX
+
+### Medidas creadas
+
+```dax
+Venta total = SUM('model fact_ventas'[precio])
+
+Pedidos = COUNTROWS('model fact_pedidos')
+
+Ticket promedio =
+DIVIDE([Venta total], DISTINCTCOUNT('model fact_ventas'[order_id]), 0)
+
+% a tiempo = AVERAGE('model fact_pedidos'[a_tiempo])
+
+Días promedio entrega = AVERAGE('model fact_pedidos'[dias_entrega])
+
+Clientes únicos =
+CALCULATE(
+    DISTINCTCOUNT('model dim_clientes'[cliente_unico]),
+    'model fact_pedidos'
+)
+```
+
+### Reglas que aprendí
+
+- **Columnas con tabla, medidas sin tabla:** `'model fact_ventas'[precio]` es columna; `[Venta total]` es medida.
+- `DISTINCTCOUNT` recibe **una sola** columna.
+- Forma de `DIVIDE`: `DIVIDE(numerador, denominador, 0)`. El `0` es lo que devuelve si el denominador es cero.
+- El **promedio** de una columna de unos y ceros es el porcentaje de unos. `AVERAGE` ignora los vacíos, así que los pedidos sin entregar no cuentan.
+- El formato **Porcentaje** multiplica por 100: 0.92 se muestra como 92%.
+- Los conteos de personas o pedidos van con 0 decimales.
+- Validar cada medida contra SQL: `SUM(precio)` en Power BI debe coincidir con `SELECT SUM(precio)` en la base.
+
+### El filtro sigue la dirección de las relaciones
+
+Al filtrar por año, todas las medidas cambiaron menos `Clientes únicos`. El filtro viaja de `dim_fecha` a las tablas de hechos, pero no regresa de las tablas de hechos a `dim_clientes`. Una medida que cuenta directamente en una dimensión no se entera de filtros que vienen de otra dimensión.
+
+Solución: `CALCULATE` con la tabla de hechos como segundo argumento. Usa la tabla ya filtrada para filtrar la dimensión.
+
+Prueba para detectarlo: poner las medidas en tarjetas, agregar una segmentación de año y ver cuáles **no** cambian.
+
+---
+
+## 13. SSMS
 
 - Las líneas rojas de IntelliSense no siempre son errores reales: no reconoce tablas nuevas hasta actualizar su caché con `Ctrl + Shift + R`.
 - La cuadrícula de resultados muestra solo las filas que caben; el total está en la barra inferior derecha.
