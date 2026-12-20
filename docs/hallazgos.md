@@ -26,6 +26,9 @@ Resultado de `sql/03_exploracion.sql`. Cada punto se atiende en la capa `clean`.
 | 20 | orders | 7,827 pedidos llegaron después de la fecha estimada (~8% de los entregados); en `model.fact_pedidos` se marcan con `a_tiempo = 0` | Hallazgo |
 | 21 | orders | Los extremos del dataset están incompletos: 2016 tiene meses casi vacíos (noviembre sin ventas) y septiembre-octubre de 2018 casi no tienen pedidos. El dashboard usa solo enero 2017 – agosto 2018 | Decisión de análisis |
 | 22 | ventas | Pico de ventas en noviembre de 2017, probablemente por Black Friday; en 2018 las ventas se estabilizan en torno a R$ 1 millón al mes | Hallazgo de negocio |
+| 23 | entregas | En ene 2017 – ago 2018 llegó a tiempo el 91.9% de los pedidos entregados, con 12.5 días promedio. Los días de entrega suben a ~15 en nov-dic 2017 (tras Black Friday) y a ~17 en feb-mar 2018 | Hallazgo de negocio |
+| 24 | entregas | La caída de los días de entrega a ~8 en jul-ago 2018 puede estar sesgada: los pedidos de esos meses que tardaban más quizá no se habían entregado al cortarse el dataset (datos censurados) | Advertencia |
+| 25 | entregas | Los estados del noreste, como Alagoas (AL) y Maranhão (MA), tienen el menor % de entregas a tiempo (~75-80%) | Hallazgo de negocio |
 
 ## Conteos de carga
 
