@@ -29,6 +29,8 @@ Resultado de `sql/03_exploracion.sql`. Cada punto se atiende en la capa `clean`.
 | 23 | entregas | En ene 2017 – ago 2018 llegó a tiempo el 91.9% de los pedidos entregados, con 12.5 días promedio. Los días de entrega suben a ~15 en nov-dic 2017 (tras Black Friday) y a ~17 en feb-mar 2018 | Hallazgo de negocio |
 | 24 | entregas | La caída de los días de entrega a ~8 en jul-ago 2018 puede estar sesgada: los pedidos de esos meses que tardaban más quizá no se habían entregado al cortarse el dataset (datos censurados) | Advertencia |
 | 25 | entregas | Los estados del noreste, como Alagoas (AL) y Maranhão (MA), tienen el menor % de entregas a tiempo (~75-80%) | Hallazgo de negocio |
+| 26 | clientes | En ene 2017 – ago 2018 compraron 95,774 clientes únicos y solo 2,975 (3.1%) compraron más de una vez: casi todos los clientes compran una sola vez | Hallazgo de negocio |
+| 27 | clientes | São Paulo concentra ~40 mil clientes, casi tanto como los otros nueve estados del top 10 juntos; los estados con peores entregas (noreste) no aparecen en el top | Hallazgo de negocio |
 
 ## Conteos de carga
 

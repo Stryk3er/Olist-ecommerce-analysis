@@ -450,6 +450,40 @@ Solución: `CALCULATE` con la tabla de hechos como segundo argumento. Usa la tab
 
 Prueba para detectarlo: poner las medidas en tarjetas, agregar una segmentación de año y ver cuáles **no** cambian.
 
+### Rendimiento: los cálculos pesados van en SQL
+
+La primera versión de `Clientes únicos` usaba `CALCULATE` con toda la tabla `fact_pedidos` como filtro para llegar a `dim_clientes`. Funcionaba en una tarjeta, pero en una gráfica por mes Power BI se trabó y se cerró.
+
+Solución: agregar `cliente_unico` a `fact_pedidos` desde SQL (un `JOIN` con `clean.customers` en la vista) y contar directamente en la tabla de hechos:
+
+```dax
+Clientes unicos = DISTINCTCOUNT('model fact_pedidos'[cliente_unico])
+
+Clientes recurrentes =
+COUNTROWS(
+    FILTER(
+        VALUES('model fact_pedidos'[cliente_unico]),
+        CALCULATE(COUNTROWS('model fact_pedidos')) > 1
+    )
+)
+
+% clientes recurrentes = DIVIDE([Clientes recurrentes], [Clientes unicos], 0)
+```
+
+Regla: si una medida necesita cruzar tablas cada vez que se dibuja un visual, conviene hacer ese cruce **una sola vez** en la vista de SQL.
+
+### CREATE OR ALTER VIEW
+
+Reemplaza la definición de una vista que ya existe **conservando su nombre**, así Power BI no pierde la conexión, las relaciones ni las medidas. Cuidado: si se ejecuta el texto viejo con `ALTER`, corre sin error pero la vista queda igual. Después de cambiarla, en Power BI hay que dar **Inicio → Actualizar**.
+
+### Guardar seguido
+
+Power BI puede cerrarse sin guardar. Guardar con `Ctrl + S` después de cada visual, y no cerrarlo mientras está guardando: el archivo podría dañarse. La versión del repo en GitHub sirve de respaldo:
+
+```bash
+git checkout -- powerbi/olist_dashboard.pbix
+```
+
 ---
 
 ## 13. SSMS
